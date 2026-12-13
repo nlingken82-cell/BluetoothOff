@@ -1,0 +1,29 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Unzip projek
+        run: unzip -q BluetoothOff.zip
+      - name: Bina APK
+        working-directory: BluetoothOff
+        run: gradle assembleDebug --no-daemon
+      - name: Terbitkan APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp BluetoothOff/app/build/outputs/apk/debug/app-debug.apk BluetoothOff.apk
+          gh release create "v${{ github.run_number }}" BluetoothOff.apk --title "BluetoothOff v${{ github.run_number }}" --notes "APK siap"
